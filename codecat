@@ -8,25 +8,41 @@ readonly ICON_NAME="vscode"
 usage() {
   cat <<'EOF'
 使い方:
-  codecat <対象フォルダ> [表示名]
+  codecat [--dry-run|-n] <対象フォルダ> [表示名]
 
 例:
   codecat .
   codecat . "マイプロジェクト"
+  codecat --dry-run . "テスト表示"
 EOF
 }
 
-if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-  usage
-  exit 0
-fi
+dry_run=false
+positional=()
 
-if [[ $# -lt 1 || $# -gt 2 ]]; then
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -n|--dry-run)
+      dry_run=true
+      shift
+      ;;
+    *)
+      positional+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ${#positional[@]} -lt 1 || ${#positional[@]} -gt 2 ]]; then
   usage >&2
   exit 1
 fi
 
-target_dir="$1"
+target_dir="${positional[0]}"
 if [[ ! -d "$target_dir" ]]; then
   echo "エラー: 対象がディレクトリではありません: $target_dir" >&2
   exit 1
@@ -34,15 +50,12 @@ fi
 
 # 省略時の表示名は対象フォルダ名
 target_abs="$(cd "$target_dir" && pwd)"
-display_name="${2:-$(basename "$target_abs")}"
+display_name="${positional[1]:-$(basename "$target_abs")}"
 desktop_dir="${XDG_DESKTOP_DIR:-$HOME/Desktop}"
 # 表示名にスラッシュが含まれる場合のファイル名崩れを防ぐ
 shortcut_file_name="${display_name//\//-}.desktop"
 shortcut_path="${desktop_dir}/${shortcut_file_name}"
-
-mkdir -p "$desktop_dir"
-
-cat >"$shortcut_path" <<EOF
+desktop_entry="$(cat <<EOF
 [Desktop Entry]
 Version=1.0
 Type=Application
@@ -55,6 +68,18 @@ Categories=Development;IDE;
 StartupNotify=true
 Path=${target_abs}
 EOF
+)"
+
+if [[ "$dry_run" == "true" ]]; then
+  echo "テストモード: ファイルは作成しません"
+  echo "作成予定: $shortcut_path"
+  echo "----- .desktop 内容 -----"
+  echo "$desktop_entry"
+  exit 0
+fi
+
+mkdir -p "$desktop_dir"
+printf '%s\n' "$desktop_entry" >"$shortcut_path"
 
 chmod +x "$shortcut_path"
 
