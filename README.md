@@ -1,13 +1,13 @@
 # code-shortcut
 
-`codecat` は VS Code 専用のデスクトップショートカット作成ツールです。  
+`code-shortcut` は VS Code 専用のデスクトップショートカット作成ツールです。  
 アイコンは固定で、引数で表示名のみ変更できます。
 
 ## 使い方
 
 ```bash
-./codecat <対象フォルダ> [表示名]
-./codecat --dry-run <対象フォルダ> [表示名]
+./code-shortcut <対象フォルダ> [表示名]
+./code-shortcut --dry-run <対象フォルダ> [表示名]
 ```
 
 - `対象フォルダ`: 開きたいフォルダ（例: `.`）
@@ -17,10 +17,12 @@
 実行例:
 
 ```bash
-./codecat .
-./codecat . "マイプロジェクト"
-./codecat --dry-run . "テスト表示"
+./code-shortcut .
+./code-shortcut . "マイプロジェクト"
+./code-shortcut --dry-run . "テスト表示"
 ```
+
+同名のショートカットファイルが既にある場合は、上書きせずエラーで終了します。
 
 ショートカット作成先はデフォルトで `~/Desktop` です。  
 `XDG_DESKTOP_DIR` を指定すると作成先を変更できます。

@@ -8,12 +8,12 @@ readonly ICON_NAME="vscode"
 usage() {
   cat <<'EOF'
 使い方:
-  codecat [--dry-run|-n] <対象フォルダ> [表示名]
+  code-shortcut [--dry-run|-n] <対象フォルダ> [表示名]
 
 例:
-  codecat .
-  codecat . "マイプロジェクト"
-  codecat --dry-run . "テスト表示"
+  code-shortcut .
+  code-shortcut . "マイプロジェクト"
+  code-shortcut --dry-run . "テスト表示"
 EOF
 }
 
@@ -76,6 +76,11 @@ if [[ "$dry_run" == "true" ]]; then
   echo "----- .desktop 内容 -----"
   echo "$desktop_entry"
   exit 0
+fi
+
+if [[ -e "$shortcut_path" ]]; then
+  echo "エラー: 同名のショートカットが既に存在します: $shortcut_path" >&2
+  exit 1
 fi
 
 mkdir -p "$desktop_dir"
